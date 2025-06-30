@@ -1,75 +1,558 @@
 // src/modules/job/job.service.ts
-import axios from 'axios';
+import axios, { AxiosInstance } from 'axios';
 import { load } from 'cheerio'; 
-import cfg from '../../config/config.default';
+import cfg from '@/config/config.default';
 import { JobSearchParams } from './dto/job-search.dto';
-import { mapToLinkedInQuery } from '../../common/utils/linkedin-mapper';
+import { mapToLinkedInQuery } from '@/common/utils/linkedin-mapper';
 import { 
   WorkPlaceTypeArr, 
   JobTypeArr, 
-  ExperienceLevelArr 
-} from '../../common/types/linkedin.types';
-import { toUnionArray } from '../../common/utils/normalize';  
+  ExperienceLevelArr,
+  salaryLevelMap,
+  datePostedMap,
+  sortMap
+} from '@/common/types/linkedin.types';
+import { toUnionArray } from '@/common/utils/normalize';
+import { getDelayManager, DelayManager } from '@/common/utils/delayManager';
+import { createLogger } from '@/common/utils/logger';
+
+// Salary parsing types
+interface SalaryParseResult {
+  currency: string;
+  amount1: number;
+  amount2: number;
+  period: string;
+}
+
+enum SalaryCurrency {
+  USD = 'USD',
+  EUR = 'EUR',
+  GBP = 'GBP',
+  CNY = 'CNY',
+  JPY = 'JPY',
+  INR = 'INR',
+  CHF = 'CHF',
+  PLN = 'PLN',
+  SEK = 'SEK',
+  AED = 'AED',
+  AFN = 'AFN',
+  ALL = 'ALL',
+  AMD = 'AMD',
+  ANG = 'ANG',
+  AOA = 'AOA',
+  ARS = 'ARS'
+}
+
+enum SalaryPeriod {
+  YEAR = 'YEAR',
+  MONTH = 'MONTH',
+  WEEK = 'WEEK',
+  DAY = 'DAY',
+  HOUR = 'HOUR'
+}
 
 export class JobService {
+  private linkedinClient: AxiosInstance;
+  private delayManager: DelayManager;
+  private logger = createLogger('JobService');
+
+  constructor() {
+    // 初始化延迟管理器 - 使用激进模式（0延迟）
+    this.delayManager = getDelayManager({ profile: 'aggressive', adaptive: true });
+    
+    // 创建优化的 LinkedIn 客户端 - 基于 linkedinAPI-fast.js
+    this.linkedinClient = axios.create({
+      timeout: cfg.linkedin.timeout,
+      headers: cfg.linkedin.defaultHeaders
+    });
+
+    this.logger.info('JobService初始化完成，启用激进模式（0延迟）和反反爬措施');
+  }
+
   /**
    * 抓取 LinkedIn 招聘列表并解析为简要信息
    */
   async searchJobs(params: JobSearchParams) {
-    // 多选参数标准化为数组
-    params.workPlaceTypes = toUnionArray(params.workPlaceTypes, WorkPlaceTypeArr);
-    params.jobTypes = toUnionArray(params.jobTypes, JobTypeArr);
-    params.experienceLevels = toUnionArray(params.experienceLevels, ExperienceLevelArr);
+    // 参数标准化和验证
+    const validatedParams = {
+      ...params,
+      // 多选参数标准化为数组
+      workPlaceTypes: toUnionArray(params.workPlaceTypes, WorkPlaceTypeArr),
+      jobTypes: toUnionArray(params.jobTypes, JobTypeArr),
+      experienceLevels: toUnionArray(params.experienceLevels, ExperienceLevelArr),
+      // 确保 salaryLevel 是有效的
+      salaryLevel: params.salaryLevel && Object.keys(salaryLevelMap).includes(params.salaryLevel) 
+        ? params.salaryLevel 
+        : undefined,
+      // 确保 datePosted 是有效的
+      datePosted: params.datePosted && Object.keys(datePostedMap).includes(params.datePosted)
+        ? params.datePosted
+        : undefined,
+      // 确保 distance 是有效的
+      distance: params.distance && ['0', '5', '10', '25', '50', '100'].includes(params.distance)
+        ? params.distance
+        : undefined,
+      // 确保 sort 是有效的
+      sort: params.sort && Object.keys(sortMap).includes(params.sort)
+        ? params.sort
+        : undefined
+    };
 
-    const queryObj = mapToLinkedInQuery(params);
+    const queryObj = mapToLinkedInQuery(validatedParams);
     const url =
-      cfg.linkedinApiBase +
+      cfg.linkedin.apiBase +
       '/seeMoreJobPostings/search?' +
       new URLSearchParams(queryObj).toString();
 
-    console.time('网络请求');
-    const { data: html } = await axios.get(url, {
-      headers: cfg.defaultHeaders,
-    });
-    console.timeEnd('网络请求');
+    this.logger.debug({ params: validatedParams }, '开始搜索招聘职位');
+    
+    try {
+      // 智能延迟 - 防反爬
+      await this.delayManager.delay('search');
+      
+      const networkStartTime = Date.now();
+      const { data: html } = await this.linkedinClient.get(url);
+      const networkTime = Date.now() - networkStartTime;
+      
+      const jobs = this.parseJobCards(html);
+      
+      // 记录请求结果用于自适应调整
+      this.delayManager.recordRequest(true, networkTime, 'search');
+      
+      this.logger.debug({ 
+        jobCount: jobs.length,
+        networkTime,
+        params: validatedParams 
+      }, '搜索完成');
+      
+      return {
+        jobs
+      };
+      
+    } catch (error) {
+      this.delayManager.recordRequest(false, 0, 'search');
+      this.logger.error({ 
+        error: (error as Error).message,
+        params: validatedParams 
+      }, '搜索失败');
+      throw error;
+    }
+  }
 
-    console.time('HTML解析');
-    const jobs = this.parseJobCards(html);
-    console.timeEnd('HTML解析');
-
-    return jobs;
+  /**
+   * 获取职位详细信息
+   */
+  async getJobDetail(jobId: string, retries = 2) {
+    const url = `${cfg.linkedin.apiBase}/jobPosting/${jobId}`;
+    
+    this.logger.debug({ jobId }, '开始获取职位详情');
+    
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        // 智能延迟
+        await this.delayManager.delay('detail');
+        
+        const networkStartTime = Date.now();
+        const { data: html } = await this.linkedinClient.get(url);
+        const networkTime = Date.now() - networkStartTime;
+        
+        const $ = load(html);
+        
+        // 记录请求结果
+        this.delayManager.recordRequest(true, networkTime, 'detail');
+        
+        this.logger.debug({ jobId, networkTime }, '职位详情获取完成');
+        
+        return this.parseJobDetail($, jobId);
+        
+      } catch (error) {
+        this.delayManager.recordRequest(false, 0, 'detail');
+        
+        if (attempt < retries) {
+          this.logger.warn({
+            jobId,
+            attempt: attempt + 1,
+            error: (error as Error).message
+          }, '获取详情失败，正在重试');
+          continue;
+        }
+        
+        this.logger.error({
+          jobId,
+          error: (error as Error).message,
+          attempts: retries + 1
+        }, '获取详情最终失败');
+        throw error;
+      }
+    }
   }
 
   /** 解析 HTML 列表页，提取卡片信息 */
   private parseJobCards(html: string) {
-    // ✅ 用 load 取代 cheerio.load
     const $ = load(html);
     const jobs: any[] = [];
 
     $('li').each((_, li) => {
       const base = $(li).find('div.base-card');
-      const id = base.attr('data-entity-urn')?.split(':').pop();
-      // const refId = base.attr('data-reference-id');
-      if (!id) return;
+      const entityUrn = base.attr('data-entity-urn');
+      
+      if (!entityUrn) return;
+      
+      const jobId = entityUrn.split(':').pop();
+      if (!jobId) return;
 
-      const jobLink =
-        $(li).find('a.base-card__full-link').attr('href') ??
-        `https://www.linkedin.com/jobs/view/${id}`;
+      // 优化的公司名和公司URL提取
+      const companyEl = $(li).find('.base-search-card__subtitle a');
+      const company = companyEl.length > 0 
+        ? companyEl.text().trim() 
+        : $(li).find('.base-search-card__subtitle').text().trim();
+      
+      // 提取公司URL
+      const companyUrl = companyEl.length > 0 ? companyEl.attr('href') : null;
+
+      // 优化的发布时间提取
+      const postedEl = $(li).find('time.job-search-card__listdate');
+      const postedAt = postedEl.attr('datetime');
+
+      const jobUrl = $(li).find('a.base-card__full-link').attr('href') ||
+        `https://www.linkedin.com/jobs/view/${jobId}`;
+
       jobs.push({
-        id,
-        title: $(li).find('.base-search-card__title').text().trim(),
-        company: $(li).find('.base-search-card__subtitle').text().trim(),
+        jobId,
+        jobTitle: $(li).find('.base-search-card__title').text().trim(),
+        jobUrl,
+        company,
+        companyUrl,
         location: $(li).find('.job-search-card__location').text().trim(),
-        jobLink,
-        postedAt: $(li).find('time').attr('datetime') ?? '',
-        // detailApi:
-        //   refId &&
-        //   `${cfg.linkedinApiBase}/jobPosting/${id}?refId=${encodeURIComponent(
-        //     refId.trim(),
-        //   )}`,
+        postedAt
       });
     });
 
     return jobs;
+  }
+
+  /** 解析职位详情页 */
+  private parseJobDetail($: any, jobId: string) {
+    // 提取基础信息
+    const jobCriteria = this.extractJobCriteria($);
+    
+    // 从 jobCriteria 中提取并映射值
+    const seniority = jobCriteria['Seniority level'] || null;
+    const employmentType = jobCriteria['Employment type'] || null;
+    const jobFunction = jobCriteria['Job function'] || null;
+    const industries = jobCriteria['Industries'] || null;
+
+    // 解析薪资信息
+    const salaryString = this.extractSalary($);
+    const salaryInfo = this.parseSalaryInfo(salaryString);
+
+    return {
+      jobId,
+      jobTitle: this.extractTitle($),
+      company: this.extractCompany($),
+      companyUrl: this.extractCompanyUrl($),
+      companyLogo: this.extractCompanyLogo($),
+      location: this.extractLocation($),
+      detailUrl: this.extractDetailUrl($, jobId),
+      description: this.extractDescription($),
+      applicantsCount: this.extractApplicantsCount($),
+      salaryRange: salaryString,
+      isRemote: this.detectRemoteWork($),
+      seniority,
+      employmentType,
+      jobFunction,
+      industries,
+      salaryMin: salaryInfo.salaryMin,
+      salaryMax: salaryInfo.salaryMax,
+      salaryCurrency: salaryInfo.salaryCurrency,
+      salaryPeriod: salaryInfo.salaryPeriod
+    };
+  }
+
+  private extractTitle($: any): string {
+    return this.pickText($, [
+      '.top-card-layout__title',
+      '.jobs-unified-top-card__job-title'
+    ]) || '';
+  }
+
+  private extractCompany($: any): string {
+    return this.pickText($, [
+      '.topcard__org-name-link',
+      '.jobs-unified-top-card__company-name'
+    ]) || '';
+  }
+
+  private extractCompanyUrl($: any): string | null {
+    return $('a.topcard__org-name-link').attr('href') || null;
+  }
+
+  private extractCompanyLogo($: any): string | null {
+    // 尝试多种可能的logo选择器
+    const logoSelectors = [
+      'img[data-delayed-url*="company-logo"]',
+      '.artdeco-entity-image[data-delayed-url]',
+      '.top-card-layout img[data-delayed-url]',
+      'img[alt*="logo" i]',
+      'img[src*="company-logo"]'
+    ];
+    
+    for (const selector of logoSelectors) {
+      const logoImg = $(selector).first();
+      if (logoImg.length > 0) {
+        const logoUrl = logoImg.attr('data-delayed-url') || logoImg.attr('src');
+        if (logoUrl) return logoUrl;
+      }
+    }
+    
+    return null;
+  }
+
+  private extractLocation($: any): string | null {
+    return this.pickText($, [
+      'span.topcard__flavor--bullet',
+      '.jobs-unified-top-card__subtitle-primary'
+    ]);
+  }
+
+  private extractDescription($: any): string {
+    return this.pickText($, [
+      '.show-more-less-html__markup',
+      '.description__text',
+      '.jobs-description-content__text',
+      '.jobs-description__content',
+      '.jobs-box__html-content',
+      '.job-description'
+    ]) || '未找到描述';
+  }
+
+  private extractApplicantsCount($: any): string {
+    const applicantsRaw = this.pickText($, [
+      '.num-applicants__caption',
+      '.jobs-unified-top-card__applicant-count',
+      '.jobs-company-hiring__applicant-count',
+      '.job-analytics__applicant-count',
+      '.applicant-count'
+    ]) || '未找到';
+    return applicantsRaw.replace(/[^\d,.]+/g, '');
+  }
+
+  private extractSalary($: any): string {
+    return this.pickText($, [
+      '.compensation__salary',
+      '.jobs-unified-top-card__salary-details',
+      '.job-details-jobs-unified-top-card__job-insight',
+      '.salary-range',
+      '.job-salary'
+    ]) || '未找到';
+  }
+
+  private extractJobCriteria($: any): Record<string, string> {
+    const criteria: Record<string, string> = {};
+    
+    $('.description__job-criteria-item').each((_: number, node: any) => {
+      const $node = $(node);
+      const header = $node.find('.description__job-criteria-subheader').text().trim();
+      const value = $node.find('.description__job-criteria-text').text().trim();
+      
+      if (header && value) {
+        criteria[header] = value;
+      }
+    });
+    
+    return criteria;
+  }
+
+  private detectRemoteWork($: any): boolean {
+    const pageText = $.text().toLowerCase().replace(/\s+/g, ' ');
+    return /(remote|远程|work from home|télétravail|homeoffice|remoto)/.test(pageText);
+  }
+
+  private extractDetailUrl($: any, jobId: string): string {
+    const primaryLink = $('a.topcard__link').attr('href') || null;
+    const jobUrl = primaryLink || `https://www.linkedin.com/jobs/view/${jobId}`;
+    return jobUrl;
+  }
+
+  // 通用辅助函数
+  private pickText($: any, selectors: string[]): string | null {
+    for (const selector of selectors) {
+      const text = $(selector).first().text().trim();
+      if (text) return text;
+    }
+    return null;
+  }
+
+  // 解析薪资字符串 - 参考 RemoteJobs/utils/salaryConverter.js
+  private parseSalaryString(salaryString: string): SalaryParseResult | null {
+    if (!salaryString || typeof salaryString !== 'string') return null;
+    salaryString = salaryString.trim();
+
+    // 1. 区间形式
+    const rangePattern = new RegExp(
+      [
+        '([¥€£$₹CHFPLNSEK]{0,3})\\s*([\\d,\\.Kk]+)\\s*(?:\\/|/|每)?\\s*([a-zA-Z\\u4e00-\\u9fa5]*)?', // 左
+        '\\s*[-–—~－到至]+\\s*', // 连接符
+        '([¥€£$₹CHFPLNSEK]{0,3})\\s*([\\d,\\.Kk]+)\\s*(?:\\/|/|每)?\\s*([a-zA-Z\\u4e00-\\u9fa5]*)?' // 右
+      ].join('')
+    );
+    let match = salaryString.match(rangePattern);
+    if (match) {
+      let currency = match[1] || match[4] || '';
+      let amount1 = parseFloat((match[2] || '').replace(/,/g, '').replace(/k/i, '000'));
+      let amount2 = parseFloat((match[5] || '').replace(/,/g, '').replace(/k/i, '000'));
+      let period = (match[3] || match[6] || '').toLowerCase();
+
+      // 月薪
+      if (/月|mo|month|monthly|per month|pm|mth/i.test(period)) period = 'mo';
+      // 年薪
+      if (/年|ann|yr|year|annual|annually|yearly|per year|pa|annum/i.test(period)) period = 'yr';
+      // 日薪
+      if (/天|日|day|daily|per day|pd/i.test(period)) period = 'daily';
+      // 时薪
+      if (/时|h|hr|hrs|hour|hourly|per hour|ph/i.test(period)) period = 'hr';
+      // 周薪
+      if (/周|星期|week|weekly|per week|pw|wk/i.test(period)) period = 'week';
+
+      return {
+        currency: currency.trim(),
+        amount1,
+        amount2: amount2 == null ? amount1 : amount2,
+        period
+      };
+    }
+
+    // 2. 单值形式
+    const singlePattern = /([¥€£$₹CHFPLNSEK]{0,3})\s*([\d,.Kk]+)\s*(?:\/|每|\/)\s*([a-zA-Z\u4e00-\u9fa5]*)?/;
+    match = salaryString.match(singlePattern);
+    if (match) {
+      let currency = match[1] || '';
+      let amount1 = parseFloat((match[2] || '').replace(/,/g, '').replace(/k/i, '000'));
+      let period = (match[3] || '').toLowerCase();
+
+      if (/月/.test(period)) period = 'mo';
+      if (/年|ann|yr|year/i.test(period)) period = 'yr';
+      if (/天|日|dai|day/i.test(period)) period = 'daily';
+      if (/时|h|hour/i.test(period)) period = 'hr';
+      if (/周|星期|week/i.test(period)) period = 'week';
+
+      return {
+        currency: currency.trim(),
+        amount1,
+        amount2: amount1,
+        period
+      };
+    }
+
+    return null;
+  }
+
+  // 标准化货币代码
+  private normalizeCurrency(currency: string): SalaryCurrency | null {
+    const currencyMap: Record<string, SalaryCurrency> = {
+      '$': SalaryCurrency.USD,
+      'USD': SalaryCurrency.USD,
+      'US$': SalaryCurrency.USD,
+      '€': SalaryCurrency.EUR,
+      'EUR': SalaryCurrency.EUR,
+      '£': SalaryCurrency.GBP,
+      'GBP': SalaryCurrency.GBP,
+      '¥': SalaryCurrency.CNY,
+      '￥': SalaryCurrency.CNY,
+      'CNY': SalaryCurrency.CNY,
+      'RMB': SalaryCurrency.CNY,
+      'JPY': SalaryCurrency.JPY,
+      '₹': SalaryCurrency.INR,
+      'INR': SalaryCurrency.INR,
+      'CHF': SalaryCurrency.CHF,
+      'PLN': SalaryCurrency.PLN,
+      'SEK': SalaryCurrency.SEK
+    };
+    
+    const normalized = currency.replace(/[\s\u00A0]/g, '').toUpperCase();
+    return currencyMap[normalized] || null;
+  }
+
+  // 标准化薪资周期
+  private normalizePeriod(period: string): SalaryPeriod | null {
+    const periodMap: Record<string, SalaryPeriod> = {
+      // 时薪
+      'hr': SalaryPeriod.HOUR,
+      'hrs': SalaryPeriod.HOUR,
+      'h': SalaryPeriod.HOUR,
+      'hour': SalaryPeriod.HOUR,
+      'hourly': SalaryPeriod.HOUR,
+      'per hour': SalaryPeriod.HOUR,
+      'ph': SalaryPeriod.HOUR,
+      // 日薪
+      'daily': SalaryPeriod.DAY,
+      'day': SalaryPeriod.DAY,
+      'per day': SalaryPeriod.DAY,
+      'pd': SalaryPeriod.DAY,
+      // 周薪
+      'week': SalaryPeriod.WEEK,
+      'weekly': SalaryPeriod.WEEK,
+      'per week': SalaryPeriod.WEEK,
+      'pw': SalaryPeriod.WEEK,
+      'wk': SalaryPeriod.WEEK,
+      // 月薪
+      'mo': SalaryPeriod.MONTH,
+      'month': SalaryPeriod.MONTH,
+      'monthly': SalaryPeriod.MONTH,
+      'per month': SalaryPeriod.MONTH,
+      'pm': SalaryPeriod.MONTH,
+      'mth': SalaryPeriod.MONTH,
+      // 年薪
+      'yr': SalaryPeriod.YEAR,
+      'year': SalaryPeriod.YEAR,
+      'annually': SalaryPeriod.YEAR,
+      'annual': SalaryPeriod.YEAR,
+      'yearly': SalaryPeriod.YEAR,
+      'per year': SalaryPeriod.YEAR,
+      'pa': SalaryPeriod.YEAR,
+      'annum': SalaryPeriod.YEAR,
+      'ann': SalaryPeriod.YEAR
+    };
+    
+    return periodMap[period.toLowerCase()] || null;
+  }
+
+  // 综合解析薪资信息
+  private parseSalaryInfo(salaryString: string): {
+    salaryMin: number | null;
+    salaryMax: number | null;
+    salaryCurrency: SalaryCurrency | null;
+    salaryPeriod: SalaryPeriod | null;
+  } {
+    if (!salaryString || salaryString === '未找到') {
+      return {
+        salaryMin: null,
+        salaryMax: null,
+        salaryCurrency: null,
+        salaryPeriod: null
+      };
+    }
+
+    const parsed = this.parseSalaryString(salaryString);
+    if (!parsed) {
+      return {
+        salaryMin: null,
+        salaryMax: null,
+        salaryCurrency: null,
+        salaryPeriod: null
+      };
+    }
+
+    const currency = this.normalizeCurrency(parsed.currency);
+    const period = this.normalizePeriod(parsed.period);
+    const min = Math.min(parsed.amount1, parsed.amount2);
+    const max = Math.max(parsed.amount1, parsed.amount2);
+
+    return {
+      salaryMin: isNaN(min) ? null : Math.round(min),
+      salaryMax: isNaN(max) ? null : Math.round(max),
+      salaryCurrency: currency,
+      salaryPeriod: period
+    };
   }
 }

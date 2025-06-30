@@ -9,8 +9,8 @@ import {
     sortMap,
     LinkedInStart,
     ALLOWED_STARTS,
-  } from '../types/linkedin.types';
-  import { JobSearchParams } from '../../modules/job/dto/job-search.dto';
+  } from '@/common/types/linkedin.types';
+  import { JobSearchParams } from '@/modules/job/dto/job-search.dto';
   
   // 字段名到API参数的映射
   const paramKeyMap = {

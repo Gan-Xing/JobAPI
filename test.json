@@ -1,1 +1,116 @@
-[{"id":"4228377642","title":"Front End Developer","company":"DRISHTICON Inc","location":"Sunnyvale, CA","jobLink":"https://www.linkedin.com/jobs/view/front-end-developer-at-drishticon-inc-4228377642?position=1&pageNum=0&refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D&trackingId=QeduDrU8Mz3gHQs9%2FDdc0w%3D%3D","postedAt":"2025-06-04","detailApi":"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4228377642?refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D"},{"id":"4240285849","title":"Frontend Engineer","company":"Courthouse News Service","location":"United States","jobLink":"https://www.linkedin.com/jobs/view/frontend-engineer-at-courthouse-news-service-4240285849?position=2&pageNum=0&refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D&trackingId=ys3YIy7mxiAoqXbsf3wmqg%3D%3D","postedAt":"2025-06-02","detailApi":"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4240285849?refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D"},{"id":"4242468249","title":"Software Engineer, Front-End Systems","company":"Stealth AI Startup","location":"San Francisco Bay Area","jobLink":"https://www.linkedin.com/jobs/view/software-engineer-front-end-systems-at-stealth-ai-startup-4242468249?position=3&pageNum=0&refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D&trackingId=8Fj5u1z73MbGYK4wZYSCjQ%3D%3D","postedAt":"2025-06-05","detailApi":"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4242468249?refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D"},{"id":"4245991316","title":"React Developer","company":"Aegistech","location":"United States","jobLink":"https://www.linkedin.com/jobs/view/react-developer-at-aegistech-4245991316?position=4&pageNum=0&refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D&trackingId=TCbx4q%2Bl%2F3EeJW%2F0aP4aBw%3D%3D","postedAt":"2025-06-06","detailApi":"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4245991316?refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D"},{"id":"4243116907","title":"Frontend Developer","company":"Blaze Talent","location":"United States","jobLink":"https://www.linkedin.com/jobs/view/frontend-developer-at-blaze-talent-4243116907?position=5&pageNum=0&refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D&trackingId=%2BQgckMaXsoaj6Co0YHNA9A%3D%3D","postedAt":"2025-06-03","detailApi":"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4243116907?refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D"},{"id":"4196931338","title":"AI Engineer - Front End","company":"Lazard","location":"New York, United States","jobLink":"https://www.linkedin.com/jobs/view/ai-engineer-front-end-at-lazard-4196931338?position=6&pageNum=0&refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D&trackingId=Nl6ym1ePX0Y7XPQKBds1LA%3D%3D","postedAt":"2025-06-06","detailApi":"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4196931338?refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D"},{"id":"4101291390","title":"Software Engineer, Frontend - Developer Platform","company":"Zip","location":"San Francisco, CA","jobLink":"https://www.linkedin.com/jobs/view/software-engineer-frontend-developer-platform-at-zip-4101291390?position=7&pageNum=0&refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D&trackingId=B8UM3VUjJDyZDYamdm4c3A%3D%3D","postedAt":"2025-06-07","detailApi":"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4101291390?refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D"},{"id":"4244833159","title":"Sr REACT Developer","company":"Candor PS","location":"Dallas, TX","jobLink":"https://www.linkedin.com/jobs/view/sr-react-developer-at-candor-ps-4244833159?position=8&pageNum=0&refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D&trackingId=k49gfADNLv8zB08SAOdriw%3D%3D","postedAt":"2025-06-04","detailApi":"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4244833159?refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D"},{"id":"4169021658","title":"Full Stack Engineer","company":"Relayy","location":"Austin, Texas Metropolitan Area","jobLink":"https://www.linkedin.com/jobs/view/full-stack-engineer-at-relayy-4169021658?position=9&pageNum=0&refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D&trackingId=2drmIZmDSlfxL8vtKljbCA%3D%3D","postedAt":"2025-06-08","detailApi":"https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/4169021658?refId=QkTA0OjmFKnwSvG%2FsfO1Rw%3D%3D"}]
+[
+    {
+        "success": true,
+        "data": [
+            {
+                "jobId": "4244430060",
+                "jobTitle": "Front End Engineer",
+                "jobUrl": "https://www.linkedin.com/jobs/view/front-end-engineer-at-imprint-4244430060?position=1&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=p46%2Bf%2B3szVrK%2FRDx7nBcAA%3D%3D",
+                "company": "Imprint",
+                "companyUrl": "https://www.linkedin.com/company/imprint-payments?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "New York, NY",
+                "postedAt": "2025-06-04"
+            },
+            {
+                "jobId": "4244427404",
+                "jobTitle": "Front End Engineer",
+                "jobUrl": "https://www.linkedin.com/jobs/view/front-end-engineer-at-imprint-4244427404?position=2&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=7SiK4mMc5FIrMtQH7LbpPw%3D%3D",
+                "company": "Imprint",
+                "companyUrl": "https://www.linkedin.com/company/imprint-payments?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "San Francisco, CA",
+                "postedAt": "2025-06-04"
+            },
+            {
+                "jobId": "4244424792",
+                "jobTitle": "Front End Engineer",
+                "jobUrl": "https://www.linkedin.com/jobs/view/front-end-engineer-at-imprint-4244424792?position=3&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=JixAhd4bUSS9DgLYRQ%2BDLg%3D%3D",
+                "company": "Imprint",
+                "companyUrl": "https://www.linkedin.com/company/imprint-payments?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "Seattle, WA",
+                "postedAt": "2025-06-04"
+            },
+            {
+                "jobId": "4252227096",
+                "jobTitle": "Frontend Developer",
+                "jobUrl": "https://www.linkedin.com/jobs/view/frontend-developer-at-workshub-4252227096?position=4&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=%2BG2yrKHAlfYCXIdB2EgFQQ%3D%3D",
+                "company": "WorksHub",
+                "companyUrl": "https://uk.linkedin.com/company/workshub?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "Palo Alto, CA"
+            },
+            {
+                "jobId": "4237658526",
+                "jobTitle": "Junior Front End Developer",
+                "jobUrl": "https://www.linkedin.com/jobs/view/junior-front-end-developer-at-insight-global-4237658526?position=5&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=k4zOgxaLDNL1OeC%2BNCq50w%3D%3D",
+                "company": "Insight Global",
+                "companyUrl": "https://www.linkedin.com/company/insight-global?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "Charlotte, NC",
+                "postedAt": "2025-05-29"
+            },
+            {
+                "jobId": "4203362568",
+                "jobTitle": "Frontend Engineer",
+                "jobUrl": "https://www.linkedin.com/jobs/view/frontend-engineer-at-forage-4203362568?position=6&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=mGDGiUqXSwKIYufzQS0ZLg%3D%3D",
+                "company": "Forage",
+                "companyUrl": "https://www.linkedin.com/company/forage-payments?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "San Francisco, CA",
+                "postedAt": "2025-04-09"
+            },
+            {
+                "jobId": "3795745978",
+                "jobTitle": "Founding Engineer (Frontend)",
+                "jobUrl": "https://www.linkedin.com/jobs/view/founding-engineer-frontend-at-sola-3795745978?position=7&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=21JkqbvaYgOl2WknfNn5PQ%3D%3D",
+                "company": "Sola",
+                "companyUrl": "https://www.linkedin.com/company/sola-ai?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "Jersey City, NJ",
+                "postedAt": "2023-12-08"
+            },
+            {
+                "jobId": "4212259439",
+                "jobTitle": "Frontend Engineer",
+                "jobUrl": "https://www.linkedin.com/jobs/view/frontend-engineer-at-playai-4212259439?position=8&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=sGnj6MYaM0kHCkCEwoyCdg%3D%3D",
+                "company": "PlayAI",
+                "companyUrl": "https://www.linkedin.com/company/play-ai?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "Palo Alto, CA",
+                "postedAt": "2025-04-19"
+            },
+            {
+                "jobId": "4175079581",
+                "jobTitle": "Frontend Software Engineer",
+                "jobUrl": "https://www.linkedin.com/jobs/view/frontend-software-engineer-at-lumafield-4175079581?position=9&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=QjKz%2Fkq7BBIFqEntLuMJcg%3D%3D",
+                "company": "Lumafield",
+                "companyUrl": "https://www.linkedin.com/company/lumafield?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "San Francisco, CA",
+                "postedAt": "2025-03-04"
+            },
+            {
+                "jobId": "4240819736",
+                "jobTitle": "Software Engineer, Mail (Frontend)",
+                "jobUrl": "https://www.linkedin.com/jobs/view/software-engineer-mail-frontend-at-notion-4240819736?position=10&pageNum=0&refId=SBm2AvEvl%2BFGavE5xPJcQQ%3D%3D&trackingId=Tli7q6cmG1pdRwm9eiONBg%3D%3D",
+                "company": "Notion",
+                "companyUrl": "https://www.linkedin.com/company/notionhq?trk=public_jobs_jserp-result_job-search-card-subtitle",
+                "location": "San Francisco, CA",
+                "postedAt": "2025-06-03"
+            }
+        ],
+        "count": 10
+    },
+    {
+        "success": true,
+        "data": {
+            "jobId": "4244430060",
+            "jobTitle": "Front End Engineer",
+            "company": "Imprint",
+            "companyUrl": "https://www.linkedin.com/company/imprint-payments?trk=public_jobs_topcard-org-name",
+            "location": "New York, NY",
+            "detailUrl": "https://www.linkedin.com/jobs/view/front-end-engineer-at-imprint-4244430060?trk=public_jobs_topcard-title",
+            "description": "Who We AreImprint is reimagining co-branded credit cards & financial products to be smarter, more rewarding, and truly brand-first. We partner with companies like H-E-B, Turkish Airlines, Brooks Brothers, and Eddie Bauer to launch modern credit programs that deepen loyalty, unlock savings, and drive growth. Our platform combines advanced payments infrastructure, intelligent underwriting, and seamless UX to help brands offer powerful financial products—without becoming a bank.Co-branded cards account for over $300 billion in U.S. annual spend—but most are still powered by legacy banks. Imprint is the modern alternative: flexible, tech-forward, and built for today’s consumer. Backed by Kleiner Perkins, Thrive Capital, and Khosla Ventures, we’re building a world-class team to redefine how people pay—and how brands grow. If you want to work fast, solve hard problems, and make a real impact, we’d love to meet you.What You'll DoDesign and develop responsive, high-performance web applications that deliver exceptional user experiencesCollaborate closely with product and design teams to translate mockups and wireframes into pixel-perfect, interactive interfacesBuild reusable UI components and maintain a cohesive design system that scales across multiple productsOptimize application performance, accessibility, and cross-browser compatibility to ensure seamless experiences for all usersIntegrate frontend applications with backend APIs and services to create dynamic, data-driven user interfacesParticipate in code reviews, testing, and deployment processes to maintain high code quality standardsCollaborate with cross-functional teams including backend engineers, designers, and product managers to deliver cohesive solutionsStay current with modern frontend technologies, frameworks, and best practices to drive continuous improvementWhat We Look ForStrong proficiency in modern frontend technologies (HTML5, CSS3, JavaScript/TypeScript) and frameworks such as React or AngularSolid understanding of responsive design principles, CSS frameworks, and modern styling approaches (CSS-in-JS, Tailwind, etc.)Experience with modern build tools and development workflows (Webpack, Vite, npm/yarn, Git)Knowledge of web performance optimization techniquesUnderstanding of RESTful APIs and experience integrating frontend applications with backend servicesFamiliarity with testing frameworks and methodologies (Jest, React Testing Library, Cypress)Strong problem-solving skills and attention to detail in UI/UX implementation2-4 years of professional frontend development experience with a demonstrable portfolio of web applicationsNice to HaveExperience with additional frontend frameworks such as Vue.js, Angular, or Next.jsKnowledge of GraphQL and modern API integration patternsKnowledge of accessibility best practices (WCAG compliance)Familiarity with design tools like Figma, Sketch, or Adobe XD for design-to-code workflowsUnderstanding of CI/CD pipelines and deployment strategies for frontend applicationsExperience with micro-frontend architectures or component library developmentKnowledge of web security best practices and common vulnerabilitiesExperience with performance monitoring and analytics toolsPerks & BenefitsCompetitive compensation and equity packagesLeading configured work computers of your choiceFlexible paid time offFully covered, high-quality healthcare, including fully covered dependent coverageAdditional health coverage includes access to One Medical and the option to enroll in an FSA16 weeks of paid parental leave for the primary caregiver and 8 weeks for all new parentsAn understanding that successful hybrid work requires flexibility and an appreciation for asynchronous workAccess to industry-leading technology across all of our business units, stemming from our philosophy that we should invest in resources for our team that foster innovation, optimization, and productivityImprint is committed to a diverse and inclusive workplace. Imprint is an equal opportunity employer and does not discriminate on the basis of race, national origin, gender, gender identity, sexual orientation, protected veteran status, disability, age, or other legally protected status. Imprint welcomes talented individuals from all backgrounds who want to build the future of payments and rewards. If you are passionate about FinTech and eager to grow, let’s move the world forward, together.Compensation Range: $140K - $180K",
+            "applicantsCount": "200",
+            "salaryRange": "$140,000.00/yr - $180,000.00/yr",
+            "isRemote": false,
+            "seniority": "Entry level",
+            "employmentType": "Full-time",
+            "jobFunction": "Engineering and Information Technology",
+            "industries": "Financial Services"
+        }
+    }
+]
